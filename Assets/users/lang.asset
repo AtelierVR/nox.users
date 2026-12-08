@@ -97,6 +97,136 @@ MonoBehaviour:
       value: "Loading..."
     - key: user.error
       value: "User not found"
+    - key: user.not_logged_in
+      value: "Not logged in"
+    - key: auth.title
+      value: "Welcome back"
+    - key: auth.heading.register
+      value: "Create an account"
+    - key: auth.server.subtitle
+      value: "Enter the address of your server to continue."
+    - key: auth.signin.subtitle
+      value: "Log in to {0} to continue."
+    - key: auth.register.subtitle
+      value: "Fill in the form to create your account on {0}."
+    - key: auth.verification.subtitle
+      value: "Enter the code your server sent you."
+    - key: auth.verification.heading
+      value: "Verification Required"
+    - key: auth.verification.choose
+      value: "Choose a verification method"
+    - key: auth.field.server
+      value: "Server"
+    - key: auth.field.username
+      value: "Username"
+    - key: auth.field.display
+      value: "Display name"
+    - key: auth.field.email
+      value: "Email address"
+    - key: auth.field.password
+      value: "Password"
+    - key: auth.field.confirmation
+      value: "Confirm password"
+    - key: auth.field.code
+      value: "Verification code"
+    - key: auth.placeholder.server
+      value: "nox.hactazia.fr or user@nox.hactazia.fr"
+    - key: auth.placeholder.username
+      value: "Username, email or user ID"
+    - key: auth.placeholder.display
+      value: "John Doe"
+    - key: auth.placeholder.email
+      value: "john@example.com"
+    - key: auth.placeholder.password
+      value: "Your password"
+    - key: auth.placeholder.confirmation
+      value: "Repeat your password"
+    - key: auth.placeholder.code
+      value: "000000"
+    - key: auth.server.reachable
+      value: "This server answered."
+    - key: auth.action.continue
+      value: "Continue"
+    - key: auth.action.signin
+      value: "Log in"
+    - key: auth.action.register
+      value: "Register"
+    - key: auth.action.verify
+      value: "Verify"
+    - key: auth.action.to_register
+      value: "Don't have an account? Register"
+    - key: auth.action.to_signin
+      value: "Already have an account? Log in"
+    - key: auth.action.change_server
+      value: "Use another server"
+    - key: auth.action.back
+      value: "Back"
+    - key: auth.action.connecting
+      value: "Connecting..."
+    - key: auth.action.signing_in
+      value: "Signing in..."
+    - key: auth.action.registering
+      value: "Registering..."
+    - key: auth.action.verifying
+      value: "Verifying..."
+    - key: auth.action.resending
+      value: "Resending..."
+    - key: auth.action.cancel
+      value: "Cancel"
+    - key: auth.action.resend
+      value: "Resend code"
+    - key: auth.action.passkey
+      value: "Sign in with a passkey"
+    - key: auth.action.approve_passkey
+      value: "Approve with passkey"
+    - key: auth.action.approving
+      value: "Approving..."
+    - key: auth.passkey.hint
+      value: "Confirm with your passkey: your browser or device asks for it."
+    - key: auth.code_sent
+      value: "A code was just sent."
+    - key: auth.error.server_required
+      value: "A server address is required."
+    - key: auth.error.unreachable
+      value: "This server did not answer."
+    - key: auth.error.unavailable
+      value: "The server module is not available."
+    - key: auth.error.username_required
+      value: "A username is required."
+    - key: auth.error.password_required
+      value: "A password is required."
+    - key: auth.error.confirmation_mismatch
+      value: "The two passwords do not match."
+    - key: auth.error.code_required
+      value: "A verification code is required."
+    - key: auth.error.failed
+      value: "Authentication failed."
+    - key: auth.error.send_failed
+      value: "The code could not be sent."
+    - key: auth.error.passkey_failed
+      value: "The passkey was not approved."
+    - key: auth.error.passkey_unavailable
+      value: "This platform cannot use passkeys."
+    - key: auth.error.no_method
+      value: "This server offers no verification method this client supports."
+    - key: auth.error.session
+      value: "The session could not be opened. Please try again."
+    - key: auth.legal.notice
+      value: "By clicking continue, you agree to our <link=terms>Terms of Service</link> and <link=privacy>Privacy Policy</link>."
+    - key: auth.link.register
+      value: "Don't have an account? <link=register>Register</link>"
+    - key: auth.link.signin
+      value: "Already have an account? <link=signin>Log in</link>"
+    - key: auth.doc.terms
+      value: "Terms of Service"
+    - key: auth.doc.privacy
+      value: "Privacy Policy"
+    - key: auth.doc.rules
+      value: "Rules"
+    - key: auth.doc.loading
+      value: "Loading..."
+    - key: auth.doc.error
+      value: "This document could not be loaded."
   - IETF: fr-FR
     entries:
     - key: user.search.data.title
@@ -181,4 +311,134 @@ MonoBehaviour:
       value: "Chargement..."
     - key: user.error
       value: "Utilisateur introuvable"
+    - key: user.not_logged_in
+      value: "Non connect\xE9"
+    - key: auth.title
+      value: "Content de vous revoir"
+    - key: auth.heading.register
+      value: "Cr\xE9ez un compte"
+    - key: auth.server.subtitle
+      value: "Indiquez l'adresse de votre serveur pour continuer."
+    - key: auth.signin.subtitle
+      value: "Connectez-vous \xE0 {0} pour continuer."
+    - key: auth.register.subtitle
+      value: "Remplissez le formulaire pour cr\xE9er votre compte sur {0}."
+    - key: auth.verification.subtitle
+      value: "Saisissez le code envoy\xE9 par votre serveur."
+    - key: auth.verification.heading
+      value: "V\xE9rification requise"
+    - key: auth.verification.choose
+      value: "Choisissez une m\xE9thode de v\xE9rification"
+    - key: auth.field.server
+      value: "Serveur"
+    - key: auth.field.username
+      value: "Nom d'utilisateur"
+    - key: auth.field.display
+      value: "Nom affich\xE9"
+    - key: auth.field.email
+      value: "Adresse e-mail"
+    - key: auth.field.password
+      value: "Mot de passe"
+    - key: auth.field.confirmation
+      value: "Confirmer le mot de passe"
+    - key: auth.field.code
+      value: "Code de v\xE9rification"
+    - key: auth.placeholder.server
+      value: "nox.hactazia.fr ou user@nox.hactazia.fr"
+    - key: auth.placeholder.username
+      value: "Nom d'utilisateur, e-mail ou identifiant"
+    - key: auth.placeholder.display
+      value: "Jean Dupont"
+    - key: auth.placeholder.email
+      value: "jean@exemple.fr"
+    - key: auth.placeholder.password
+      value: "Votre mot de passe"
+    - key: auth.placeholder.confirmation
+      value: "R\xE9p\xE9tez votre mot de passe"
+    - key: auth.placeholder.code
+      value: "000000"
+    - key: auth.server.reachable
+      value: "Ce serveur a r\xE9pondu."
+    - key: auth.action.continue
+      value: "Continuer"
+    - key: auth.action.signin
+      value: "Connexion"
+    - key: auth.action.register
+      value: "Inscription"
+    - key: auth.action.verify
+      value: "V\xE9rifier"
+    - key: auth.action.to_register
+      value: "Pas encore de compte ? S'inscrire"
+    - key: auth.action.to_signin
+      value: "D\xE9j\xE0 un compte ? Se connecter"
+    - key: auth.action.change_server
+      value: "Utiliser un autre serveur"
+    - key: auth.action.back
+      value: "Retour"
+    - key: auth.action.connecting
+      value: "Connexion..."
+    - key: auth.action.signing_in
+      value: "Connexion..."
+    - key: auth.action.registering
+      value: "Inscription..."
+    - key: auth.action.verifying
+      value: "V\xE9rification..."
+    - key: auth.action.resending
+      value: "Renvoi..."
+    - key: auth.action.cancel
+      value: "Annuler"
+    - key: auth.action.resend
+      value: "Renvoyer un code"
+    - key: auth.action.passkey
+      value: "Se connecter avec une cl\xE9 d'acc\xE8s"
+    - key: auth.action.approve_passkey
+      value: "Approuver avec la cl\xE9 d'acc\xE8s"
+    - key: auth.action.approving
+      value: "Approbation..."
+    - key: auth.passkey.hint
+      value: "Confirmez avec votre cl\xE9 d'acc\xE8s : votre navigateur ou votre appareil la demande."
+    - key: auth.code_sent
+      value: "Un code vient d'\xEAtre envoy\xE9."
+    - key: auth.error.server_required
+      value: "Une adresse de serveur est requise."
+    - key: auth.error.unreachable
+      value: "Ce serveur n'a pas r\xE9pondu."
+    - key: auth.error.unavailable
+      value: "Le module serveurs n'est pas disponible."
+    - key: auth.error.username_required
+      value: "Un nom d'utilisateur est requis."
+    - key: auth.error.password_required
+      value: "Un mot de passe est requis."
+    - key: auth.error.confirmation_mismatch
+      value: "Les deux mots de passe ne correspondent pas."
+    - key: auth.error.code_required
+      value: "Un code de v\xE9rification est requis."
+    - key: auth.error.failed
+      value: "L'authentification a \xE9chou\xE9."
+    - key: auth.error.send_failed
+      value: "Le code n'a pas pu \xEAtre envoy\xE9."
+    - key: auth.error.passkey_failed
+      value: "La cl\xE9 d'acc\xE8s n'a pas \xE9t\xE9 approuv\xE9e."
+    - key: auth.error.passkey_unavailable
+      value: "Cette plateforme ne peut pas utiliser de cl\xE9 d'acc\xE8s."
+    - key: auth.error.no_method
+      value: "Ce serveur ne propose aucune m\xE9thode de v\xE9rification prise en charge par ce client."
+    - key: auth.error.session
+      value: "La session n'a pas pu \xEAtre ouverte. Veuillez r\xE9essayer."
+    - key: auth.legal.notice
+      value: "En continuant, vous acceptez nos <link=terms>Conditions d'utilisation</link> et notre <link=privacy>Politique de confidentialit\xE9</link>."
+    - key: auth.link.register
+      value: "Pas encore de compte ? <link=register>S'inscrire</link>"
+    - key: auth.link.signin
+      value: "Vous avez d\xE9j\xE0 un compte ? <link=signin>Se connecter</link>"
+    - key: auth.doc.terms
+      value: "Conditions d'utilisation"
+    - key: auth.doc.privacy
+      value: "Politique de confidentialit\xE9"
+    - key: auth.doc.rules
+      value: "R\xE8gles"
+    - key: auth.doc.loading
+      value: "Chargement..."
+    - key: auth.doc.error
+      value: "Impossible de charger ce document."
 

@@ -32,14 +32,6 @@ namespace Nox.Users.Runtime.Clients {
 			(_content, _component) = AuthLoginComponent.Generate(this, parent);
 			return _content;
 		}
-
-		internal static IPage OnGotoAction(IMenu menu, object[] context) {
-			var page = new AuthLoginWidget {
-				_mId     = menu.Id,
-				_context = context
-			};
-			return page;
-		}
 	}
 
 	public class AuthLoginComponent : MonoBehaviour {
@@ -85,7 +77,7 @@ namespace Nox.Users.Runtime.Clients {
 		private int                                  _selectedMethodIndex;
 		private readonly List<(IServer, ServerItemComponent)> _items = new();
 
-		// ── Server list ──────────────────────────────────────────────
+		// â”€â”€ Server list â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 		private void FilterServers(string query) {
 			foreach (var (server, item) in _items) {
@@ -147,7 +139,7 @@ namespace Nox.Users.Runtime.Clients {
 			_serverTokenSource = null;
 		}
 
-		// ── Server selection ─────────────────────────────────────────
+		// â”€â”€ Server selection â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 		internal void SelectServer(IServer server) {
 			_selectedServer = server;
@@ -160,7 +152,7 @@ namespace Nox.Users.Runtime.Clients {
 			identifierField.ActivateInputField();
 		}
 
-		// ── Login form ───────────────────────────────────────────────
+		// â”€â”€ Login form â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 		private void SetLoginEnabled(bool enabled, string error = null) {
 			identifierField.interactable = enabled;
@@ -251,7 +243,7 @@ namespace Nox.Users.Runtime.Clients {
 			Client.UiAPI?.SendAction(Page.GetMenu().Id, "back");
 		}
 
-		// ── Verification (2FA) ───────────────────────────────────────
+		// â”€â”€ Verification (2FA) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 		private void ShowVerificationPanel() {
 			loginContainer.SetActive(false);
@@ -454,7 +446,7 @@ namespace Nox.Users.Runtime.Clients {
 		private async UniTask FetchServerByAddressAsync(string address) {
 			if (string.IsNullOrEmpty(address)) return;
 
-			// Already in list — just select it
+			// Already in list â€” just select it
 			foreach (var (server, _) in _items) {
 				if (string.Equals(server.GetAddress(), address, StringComparison.OrdinalIgnoreCase)) {
 					SetFetchEnabled(true);
@@ -507,7 +499,7 @@ namespace Nox.Users.Runtime.Clients {
 			_verificationTokenSource?.Dispose();
 		}
 
-		// ── Generate ─────────────────────────────────────────────────
+		// â”€â”€ Generate â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 		public static (GameObject, AuthLoginComponent) Generate(AuthLoginWidget page, RectTransform parent) {
 			var content   = Instantiate(Client.GetAsset<GameObject>("ui:prefabs/split.prefab"), parent);
@@ -528,7 +520,7 @@ namespace Nox.Users.Runtime.Clients {
 			var headerButtonAsset  = Client.GetAsset<GameObject>("ui:prefabs/header_button.prefab");
 			var textAsset          = Client.GetAsset<GameObject>("ui:prefabs/text.prefab");
 
-			// ── LEFT: server list sidebar ─────────────────────────────
+			// â”€â”€ LEFT: server list sidebar â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 			var leftContainer = Instantiate(containerAsset, splitContent);
 			var withSearch    = Instantiate(
 				withSearchAsset,
@@ -536,7 +528,7 @@ namespace Nox.Users.Runtime.Clients {
 			);
 			var searchHeader = Reference.GetReference("header", withSearch);
 
-			// Search field — filter + submit fetches by address
+			// Search field â€” filter + submit fetches by address
 			component.searchField = Reference.GetComponent<TMP_InputField>("input", searchHeader);
 			component.searchField.onValueChanged.AddListener(component.FilterServers);
 			component.searchField.placeholder.GetComponent<TMP_Text>().text = "Search servers...";
@@ -568,7 +560,7 @@ namespace Nox.Users.Runtime.Clients {
 			component.serverInfobox.SetActive(true);
 			component.serverListContainer.SetActive(false);
 
-			// ── RIGHT: login form ─────────────────────────────────────
+			// â”€â”€ RIGHT: login form â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 			var rightContainer  = Instantiate(containerFullAsset, splitContent);
 			var withTitle       = Instantiate(
 				withTitleAsset,
@@ -588,7 +580,7 @@ namespace Nox.Users.Runtime.Clients {
 			var btnIconAsset    = Client.GetAsset<GameObject>("ui:prefabs/btn_icon.prefab");
 			var inputFieldAsset = Client.GetAsset<GameObject>("ui:prefabs/input_field.prefab");
 
-			// ── Center 1: Select server (address input) ───────────────
+			// â”€â”€ Center 1: Select server (address input) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 			component.noServerContainer = Instantiate(centerAsset, rightContent);
 			var addrBox        = Instantiate(boxAsset, Reference.GetComponent<RectTransform>("content", component.noServerContainer));
 			Reference.GetComponent<TextLanguage>("text", addrBox)
@@ -617,7 +609,7 @@ namespace Nox.Users.Runtime.Clients {
 
 			component.noServerContainer.SetActive(true);
 
-			// ── Center 2: Login credentials ───────────────────────────
+			// â”€â”€ Center 2: Login credentials â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 			component.loginContainer = Instantiate(centerAsset, rightContent);
 			var loginBox        = Instantiate(boxAsset, Reference.GetComponent<RectTransform>("content", component.loginContainer));
 			Reference.GetComponent<TextLanguage>("text", loginBox).UpdateText("auth.login.title");
@@ -654,7 +646,7 @@ namespace Nox.Users.Runtime.Clients {
 
 			component.loginContainer.SetActive(false);
 
-			// ── Center 3: Verification (2FA) ──────────────────────────
+			// â”€â”€ Center 3: Verification (2FA) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 			component.verificationContainer = Instantiate(centerAsset, rightContent);
 			var verificationBox = Instantiate(boxAsset, Reference.GetComponent<RectTransform>("content", component.verificationContainer));
 			Reference.GetComponent<TextLanguage>("text", verificationBox).UpdateText("auth.verification.title");

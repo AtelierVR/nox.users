@@ -25,14 +25,6 @@ namespace Nox.Users.Runtime.Clients {
 		private GameObject          _content;
 		private AuthServerComponent _component;
 
-		internal static IPage OnGotoAction(IMenu menu, object[] context) {
-			var page = new AuthServerPage {
-				_mId     = menu.Id,
-				_context = context
-			};
-			return page;
-		}
-
 		public object[] GetContext()
 			=> _context;
 
@@ -167,7 +159,7 @@ namespace Nox.Users.Runtime.Clients {
 				Reference.GetComponent<RectTransform>("content", container)
 			);
 
-			// Header avec icône et label "Serveurs"
+			// Header avec icÃ´ne et label "Serveurs"
 			var header = Reference.GetReference("header", withTitle);
 			var icon   = Instantiate(iconAsset, Reference.GetComponent<RectTransform>("before", header));
 			var label  = Instantiate(labelAsset, Reference.GetComponent<RectTransform>("content", header));
@@ -195,7 +187,7 @@ namespace Nox.Users.Runtime.Clients {
 			component.serverInfobox.SetActive(true);
 			component.serverListContainer.SetActive(false);
 
-			// Charger les serveurs au démarrage
+			// Charger les serveurs au dÃ©marrage
 			component.UpdateServers().Forget();
 
 			return (content, component);
