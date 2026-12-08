@@ -1,9 +1,8 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using Nox.CCK.Language;
-using Nox.CCK.Security;
 using Nox.CCK.Utils;
 using Newtonsoft.Json.Linq;
 using TMPro;
@@ -631,7 +630,7 @@ namespace Nox.Users.Runtime.Clients {
 					continue;
 
 				if (method.IsPasskey()) {
-					if (Passkey.IsSupported)
+					if (Passkeys.Instance.IsSupported)
 						supported.Add(method);
 
 					continue;
@@ -914,7 +913,7 @@ namespace Nox.Users.Runtime.Clients {
 		/// when the server advertises the feature and the platform can run the ceremony.
 		/// </summary>
 		private UiNode PasskeySection() {
-			if (_step != Step.SignIn || !_passkeySupported || !Passkey.IsSupported)
+			if (_step != Step.SignIn || !_passkeySupported || !Passkeys.Instance.IsSupported)
 				return null;
 
 			return Ui.Column(
@@ -1603,7 +1602,7 @@ namespace Nox.Users.Runtime.Clients {
 			if (_busy || _pending == null)
 				return;
 
-			if (!Passkey.IsSupported) {
+			if (!Passkeys.Instance.IsSupported) {
 				Fail("@localizations/auth.error.passkey_unavailable");
 				return;
 			}
@@ -1636,7 +1635,7 @@ namespace Nox.Users.Runtime.Clients {
 			if (_busy || _server == null)
 				return;
 
-			if (!Passkey.IsSupported) {
+			if (!Passkeys.Instance.IsSupported) {
 				Fail("@localizations/auth.error.passkey_unavailable");
 				return;
 			}
@@ -1687,7 +1686,7 @@ namespace Nox.Users.Runtime.Clients {
 			string assertion;
 
 			try {
-				assertion = await Passkey.Authenticate(ceremony.OptionsJson, token);
+				assertion = await Passkeys.Instance.Authenticate(ceremony.OptionsJson, token);
 			} catch (Exception exception) {
 				if (token.IsCancellationRequested)
 					return null;

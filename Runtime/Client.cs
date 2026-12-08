@@ -1,7 +1,6 @@
 using System;
 using Cysharp.Threading.Tasks;
 using Nox.CCK.Mods.Cores;
-using Nox.CCK.Mods.Events;
 using Nox.CCK.Mods.Initializers;
 using Nox.CCK.Utils;
 using Nox.UI;
@@ -29,7 +28,6 @@ namespace Nox.Users.Runtime {
 		public void OnInitializeClient(IClientModCoreAPI api) {
 			Instance = this;
 			CoreAPI = api;
-
 			var documents = UiAPI?.Documents;
 
 			if (documents != null)
