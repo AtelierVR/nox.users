@@ -16,8 +16,10 @@
         "Nox.ModLoader",
         "Unity.TextMeshPro",
         "Nox.CCK.Network",
+        "Nox.CCK.Security",
         "Nox.Table",
-        "Nox.CCK.Search"
+        "Nox.CCK.Search",
+        "Nox.CCK.UI"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

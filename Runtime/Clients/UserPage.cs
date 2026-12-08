@@ -35,22 +35,6 @@ namespace Nox.Users.Runtime.Clients {
 			return false;
 		}
 
-		internal static IPage OnGotoAction(IMenu menu, object[] context) {
-			if (!T(context, 0, out string type)) return null;
-			switch (type) {
-				case "id_server" when T(context, 1, out uint id0) && T(context, 2, out string ser0):
-					return OnPageByIdentifier(menu, context, new Identifier("u", id0, null, ser0));
-				case "identifier" when T(context, 1, out string id2):
-					return OnPageByIdentifier(menu, context, Identifier.Parse(id2));
-				case "identifier" when T(context, 1, out Identifier ui0):
-					return OnPageByIdentifier(menu, context, ui0);
-				case "user" when T(context, 1, out IUser usr3):
-					return OnPageByUser(menu, context, usr3);
-			}
-
-			return null;
-		}
-
 		private static UserPage OnPageByIdentifier(IMenu menu, object[] context, Identifier identifier) {
 			var page = new UserPage {
 				_mId = menu.Id,

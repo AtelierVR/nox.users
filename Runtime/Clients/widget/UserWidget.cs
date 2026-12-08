@@ -1,171 +1,111 @@
-﻿using System.Collections.Generic;
+using System;
 using Cysharp.Threading.Tasks;
 using Nox.CCK.Language;
-using Nox.CCK.Network;
 using Nox.CCK.Utils;
-using Nox.UI;
+using Nox.UI.Declarative;
+using Nox.UI.Declarative.Layouts;
 using Nox.UI.Widgets;
 using UnityEngine;
-using UnityEngine.UI;
 
 namespace Nox.Users.Runtime.Clients {
-	public class UserWidget : MonoBehaviour, IWidget {
-		public static string GetDefaultKey()
+	public class UserWidget : IWidgetDocument {
+		public static string GetDefaultPath()
 			=> "current_user";
 
-		public string GetKey()
-			=> GetDefaultKey();
+		public static IWidgetGenerator Generator()
+			=> new WidgetGenerator(context => GetIdentifier().IsValid() ? new UserWidget(context) : null);
 
+		private readonly IContext _context;
 
-		internal static readonly HashSet<UserWidget> All = new();
-		private void Awake()     => All.Add(this);
-		private void OnDestroy() => All.Remove(this);
+		private UiNode _root;
+		private bool   _loaded;
+		private string _title;
+		private string _banner;
 
-		internal int              _mid;
-		private Image             _image;
-		private AspectRatioFitter _ratio;
-		private GameObject        _container;
-		private GameObject        _content;
-		private Image             _icon;
-		private TextLanguage      _label;
-		private NetworkImage      _bannerNetworkImage;
-		private NetworkImage      _thumbnailNetworkImage;
+		public UserWidget(IContext context)
+			=> _context = context;
 
-		private void OnClick()
-			=> Client.UiAPI?.SendGoto(
-				_mid, UserPage.GetStaticKey(),
-				"user", Main.Instance.Network.CurrentUser
-			);
+		public string Path
+			=> GetDefaultPath();
+
+		public Vector2Int Size
+			=> new(3, 2);
+
+		public int Priority
+			=> 100;
+
+		public INode Root {
+			get {
+				if (_root != null && !_root.IsDirty)
+					return _root;
+
+				_root = Build();
+				Load();
+
+				return _root;
+			}
+		}
 
 		private static Identifier GetIdentifier()
 			=> Main.Instance.Network.CurrentUser?.Identifier ?? Identifier.Invalid;
 
-		public Vector2Int GetSize()
-			=> new(3, 2);
+		private UiNode Build()
+			=> Ui.Button(
+				Ui.Props(
+					("style", UiLayout.GHOST_STYLE),
+					("width", "fill"),
+					("height", "fill"),
+					("padding", 0),
+					("onPress", (Action)OnClick)
+				),
+				UiWidgetCard.Card(
+					string.IsNullOrEmpty(_banner)
+						? null
+						: Ui.Image(
+							_banner,
+							Ui.Props(
+								("width", "fill"),
+								("height", "fill"),
+								("raycast", false)
+							)
+						),
+					string.IsNullOrEmpty(_title)
+						? new Language("user.not_logged_in")
+						: Language.Literal(_title),
+					icon: "icons/person.png"
+				)
+			);
 
-		public int GetPriority()
-			=> 100;
+		private void Load() {
+			if (_loaded)
+				return;
 
-		public static bool TryMake(IMenu menu, RectTransform parent, out (GameObject, IWidget) values) {
-			if (!GetIdentifier().IsValid()) {
-				values = (null, null);
-				return false;
-			}
-
-			var prefab    = Client.GetAsset<GameObject>("ui:prefabs/grid_item.prefab");
-			var instance  = Instantiate(prefab, parent);
-			var component = instance.AddComponent<UserWidget>();
-			component._mid = menu.Id;
-
-			var button = Reference.GetComponent<Button>("button", instance);
-			button.onClick.AddListener(component.OnClick);
-			instance.name = $"[{component.GetKey()}_{instance.GetId()}]";
-			values        = (instance, component);
-
-			prefab               = Client.GetAsset<GameObject>("ui:prefabs/large_widget.prefab");
-			component._content   = Instantiate(prefab, Reference.GetComponent<RectTransform>("content", instance));
-			component._image     = Reference.GetComponent<Image>("image", component._content);
-			component._ratio     = Reference.GetComponent<AspectRatioFitter>("image_ratio", component._content);
-			component._container = Reference.GetReference("image_container", component._content);
-			component._icon      = Reference.GetComponent<Image>("icon", component._content);
-			component._label     = Reference.GetComponent<TextLanguage>("label", component._content);
-
-			component.UpdateContent().Forget();
-
-			return true;
+			_loaded = true;
+			Fetch().Forget();
 		}
 
-		private async UniTask UpdateContent() {
+		private async UniTask Fetch() {
 			var identifier = GetIdentifier();
-			if (!identifier.IsValid()) {
-				_container.SetActive(false);
-				await UpdateIcon();
-				_label.UpdateText("user.not_logged_in");
+
+			if (!identifier.IsValid())
 				return;
-			}
 
-			if (!_image.sprite)
-				_container.SetActive(false);
-			await UpdateIcon();
+			IUser user = Main.Instance.Network.CurrentUser;
 
-			if (Main.Instance.Network.CurrentUser is not IUser user || !user.Identifier.Equals((Identifier)identifier))
+			if (user == null || !user.Identifier.Equals(identifier))
 				user = await Main.Instance.Network.Fetch(identifier);
 
-			if (user == null) {
-				_container.SetActive(false);
-				await UpdateIcon();
-				_label.UpdateText("user.not_logged_in");
+			if (user == null)
 				return;
-			}
 
-			_label.UpdateText(
-				"value",
-				new[] {
-					user.Display
-					?? user.Username
-					?? identifier.ToString()
-				}
-			);
+			_title  = user.Display ?? user.Username ?? identifier.ToString();
+			_banner = user.Banner;
 
-			await UniTask.WhenAll(
-				UpdateBanner(user),
-				UpdateThumbnail(user)
-			);
+			if (_root != null)
+				_root.IsDirty = true;
 		}
 
-		private UniTask UpdateBanner(IUser user) {
-			var url = user.Banner;
-
-			if (string.IsNullOrEmpty(url)) {
-				_container.SetActive(false);
-				return UniTask.CompletedTask;
-			}
-
-			// Enable container so NetworkImage can start loading
-			_container.SetActive(true);
-
-			var networkImage = _image.GetOrAddComponent<NetworkImage>();
-			networkImage.OnSuccess.AddListener(texture => {
-				if (texture && texture.height > 0) {
-					_ratio.aspectRatio = (float)texture.width / texture.height;
-				}
-			});
-			networkImage.OnError.AddListener(_ => {
-				_container.SetActive(false);
-			});
-			networkImage.Url = url;
-
-			return UniTask.CompletedTask;
-		}
-
-		private async UniTask UpdateThumbnail(IUser user) {
-			var url = user.Thumbnail;
-
-			if (string.IsNullOrEmpty(url)) {
-				await UpdateIcon();
-				return;
-			}
-
-			var networkImage = _icon.GetOrAddComponent<NetworkImage>();
-			networkImage.OnSuccess.AddListener(async texture => {
-				if (texture && texture.height > 0) {
-					await UpdateIcon(
-						Sprite.Create(
-							texture,
-							new Rect(0, 0, texture.width, texture.height),
-							new Vector2(0.5f, 0.5f)
-						)
-					);
-				}
-			});
-			networkImage.OnError.AddListener(_ => UpdateIcon().Forget());
-			networkImage.Url = url;
-		}
-
-
-		private async UniTask UpdateIcon(Sprite icon = null) {
-			icon         ??= await Client.GetAssetAsync<Sprite>("ui:icons/person.png");
-			_icon.sprite =   icon;
-		}
+		private void OnClick()
+			=> _context?.Tab?.Navigate(UserPage.GetStaticKey(), ("user", Main.Instance.Network.CurrentUser));
 	}
 }

@@ -17,6 +17,6 @@ namespace Nox.Users.Runtime.Search {
 			=> UniTask.FromResult(ImageSource.FromUrl(Reference.Thumbnail));
 
 		public void OnClick(int menuId)
-			=> Client.UiAPI?.SendGoto(menuId, UserPage.GetStaticKey(), "user", Reference);
+			=> Client.UiAPI?.Navigate(menuId, UserPage.GetStaticKey(), ("user", Reference));
 	}
 }
