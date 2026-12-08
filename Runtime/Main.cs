@@ -1,3 +1,4 @@
+using System.Linq;
 using Cysharp.Threading.Tasks;
 using Nox.CCK.Language;
 using Nox.CCK.Mods.Cores;
@@ -162,6 +163,9 @@ namespace Nox.Users.Runtime {
 
 		public async UniTask<IFavorites> GetFavorites()
 			=> await Network.FetchFavorites();
+
+		public async UniTask<IFavorites[]> GetFavoriteGroups()
+			=> (await Network.FetchFavoriteGroups()).Cast<IFavorites>().ToArray();
 
 		public async UniTask<bool> Follow(Identifier identifier)
 			=> await Network.Follow(identifier);

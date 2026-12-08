@@ -42,6 +42,12 @@ namespace Nox.Users {
 		public UniTask<IFavorites> GetFavorites();
 
 		/// <summary>
+		/// Gets every favorite group of the current user, in ascending group order.
+		/// </summary>
+		/// <returns>The groups, possibly empty.</returns>
+		public UniTask<IFavorites[]> GetFavoriteGroups();
+
+		/// <summary>
 		/// Follows a user, or sends a follow request when the target requires approval.
 		/// </summary>
 		/// <param name="identifier">Identifier of the user to follow.</param>

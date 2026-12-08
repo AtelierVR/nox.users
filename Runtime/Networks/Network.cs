@@ -464,6 +464,145 @@ namespace Nox.Users.Runtime.Networks {
 
 
 			// Successful login - set current user and save config
+			ApplySession(login);
+			return login;
+		}
+
+		public async UniTask<LoginResponse> Register(
+			RegisterRequest form,
+			string address,
+			CancellationToken cancellationToken = default
+		) {
+			if (string.IsNullOrEmpty(address)) {
+				Logger.LogError("Cannot register: no server address provided.");
+				return new LoginResponse { Error = "No server address provided." };
+			}
+
+			var request = await RequestNode.To(address, "/auth/register", Method.POST);
+			if (request == null) {
+				Logger.LogError($"Failed to create request for register");
+				return new LoginResponse { Error = "Failed to create request" };
+			}
+
+			request.SetBody(form.ToJson());
+			await request.Send(cancellationToken);
+
+			var response = await request.Node<LoginResponse>(cancellationToken);
+
+			if (response.HasError()) {
+				var errorInfo = response.Error;
+				return new LoginResponse {
+					Error = string.IsNullOrEmpty(errorInfo.Message)
+						? errorInfo.Code
+						: errorInfo.Message
+				};
+			}
+
+			var login = response.Data;
+
+			if (login?.user == null) {
+				Logger.LogError("Register answered without a session.");
+				return new LoginResponse {
+					Error = "The server answered without a session."
+				};
+			}
+
+			ApplySession(login);
+			return login;
+		}
+		/// <summary>
+		/// Starts a passkey ceremony: the options the authenticator runs on, bound to one account when an identifier
+		/// is given and to any discoverable credential otherwise.
+		/// </summary>
+		public async UniTask<PasskeyCeremony> PasskeyOptions(
+			string address,
+			string identifier,
+			CancellationToken cancellationToken = default
+		) {
+			if (string.IsNullOrEmpty(address)) {
+				Logger.LogError("Cannot start a passkey ceremony: no server address provided.");
+				return null;
+			}
+
+			var request = await RequestNode.To(address, "/auth/passkey/login/options", Method.POST);
+			if (request == null) {
+				Logger.LogError("Failed to create request for passkey options");
+				return null;
+			}
+
+			var body = new JObject();
+
+			if (!string.IsNullOrEmpty(identifier))
+				body["identifier"] = identifier;
+
+			request.SetBody(body);
+			await request.Send(cancellationToken);
+
+			var response = await request.Node<PasskeyCeremony>(cancellationToken);
+			if (response.HasError()) {
+				Logger.LogDebug($"Passkey options refused by {address}: {response.Error.Message}");
+				return null;
+			}
+
+			return response.Data;
+		}
+
+		/// <summary>Finishes a passkey ceremony and opens the session its assertion proves.</summary>
+		public async UniTask<LoginResponse> PasskeyLogin(
+			string address,
+			PasskeyCeremony ceremony,
+			string responseJson,
+			CancellationToken cancellationToken = default
+		) {
+			if (string.IsNullOrEmpty(address)) {
+				Logger.LogError("Cannot log in with a passkey: no server address provided.");
+				return new LoginResponse { Error = "No server address provided." };
+			}
+
+			if (ceremony == null || !ceremony.IsValid()) {
+				Logger.LogError("Cannot log in with a passkey: no ceremony.");
+				return new LoginResponse { Error = "No passkey ceremony." };
+			}
+
+			var request = await RequestNode.To(address, "/auth/passkey/login/verify", Method.POST);
+			if (request == null) {
+				Logger.LogError("Failed to create request for passkey login");
+				return new LoginResponse { Error = "Failed to create request" };
+			}
+
+			request.SetBody(new JObject {
+				["ceremony_id"] = ceremony.ceremony_id,
+				["response"] = JObject.Parse(responseJson),
+				["public_key"] = Crypto.CompressPublicKey(Crypto.GetKeys())
+			});
+			await request.Send(cancellationToken);
+
+			var response = await request.Node<LoginResponse>(cancellationToken);
+
+			if (response.HasError()) {
+				var errorInfo = response.Error;
+				return new LoginResponse {
+					Error = errorInfo.Message,
+					Verification = new VerificationRequired {
+						Required = errorInfo.Code == "VERIFICATION_REQUIRED",
+						Methods = response.Data?.methods ?? Array.Empty<VerificationMethod>()
+					}
+				};
+			}
+
+			var login = response.Data;
+
+			if (login?.user == null) {
+				Logger.LogError("Passkey login answered without a session.");
+				return new LoginResponse { Error = "The server answered without a session." };
+			}
+
+			ApplySession(login);
+			return login;
+		}
+
+		/// <summary>Publishes the session a login or a register answered with, and persists it per server.</summary>
+		private void ApplySession(LoginResponse login) {
 			CurrentUser = login.user;
 			ServerAddress = login.user.Server;
 			var config = Config.Load();
@@ -473,7 +612,6 @@ namespace Nox.Users.Runtime.Networks {
 			config.Remove(new[] { "servers", login.user.Server, "integrity" });
 			config.Save();
 			InvokeLogin(login.user);
-			return login;
 		}
 
 		[Obsolete("use your own node server to interact with others servers")]
@@ -624,6 +762,52 @@ namespace Nox.Users.Runtime.Networks {
 #pragma warning disable UAC1001
 			public Identifier[] Values { get; set; }
 #pragma warning restore UAC1001
+		}
+
+		/// <summary>
+		/// Fetch every favorite group of the current user from the tables.
+		/// </summary>
+		/// <returns>The groups, sorted by group number, possibly empty.</returns>
+		public async UniTask<Favorites[]> FetchFavoriteGroups() {
+			var tables = Main.TableAPI;
+			if (tables == null)
+				return Array.Empty<Favorites>();
+
+			var list = await tables.List(0, 100, false, "*favorites.users*");
+			if (list?.Items == null || list.Items.Length == 0)
+				return Array.Empty<Favorites>();
+
+			var groups = new Dictionary<uint, Favorites>();
+
+			foreach (var reference in list.Items) {
+				var key = reference?.Key;
+				if (string.IsNullOrEmpty(key) || key.IndexOf("favorites.users.", StringComparison.Ordinal) < 0)
+					continue;
+
+				var suffix = key[(key.LastIndexOf('.') + 1)..];
+				if (!uint.TryParse(suffix, out var group))
+					continue;
+
+				var entry = await tables.Get(key);
+				if (entry == null)
+					continue;
+
+				try {
+					var favorites = JsonConvert.DeserializeObject<Favorites>(entry.AsString);
+					if (favorites == null)
+						continue;
+					favorites.Key    = entry.Key;
+					favorites.Values ??= Array.Empty<Identifier>();
+					groups[group] = favorites;
+				} catch (Exception e) {
+					Logger.LogWarning($"Failed to read favorite group {key}: {e.Message}");
+				}
+			}
+
+			return groups
+				.OrderBy(g => g.Key)
+				.Select(g => g.Value)
+				.ToArray();
 		}
 
 		/// <summary>
